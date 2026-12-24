@@ -1489,3 +1489,28 @@ dialog::backdrop { background: rgba(16, 24, 40, 0.45); }
         print-color-adjust: exact !important;
     }
 }
+
+/* ----- Safari only -----
+   In Safari a sheet that fills the paper runs half a pixel over the page, which
+   added a blank page after every sheet. Browsers on an iPad or iPhone use
+   Safari's engine and keep their own margins, and WebKit is bringing in a
+   minimum top and bottom margin on the Mac, so each sheet fits inside a real
+   15mm margin with room to spare.
+
+   Safari's print preview (seen on macOS 27.2) draws every page about 11mm too
+   high, so the top looks cut off. The saved PDF is right: don't add space here
+   to correct the preview.
+
+   Chrome, Edge and Firefox fail this test and skip the whole block, including
+   its @page rule: their print layout is the one above. */
+@supports (font: -apple-system-body) and (hanging-punctuation: first) {
+    @media print {
+        @page { margin: 15mm 0; }
+
+        /* Safari enlarges the print when nothing is as wide as the paper,
+           which pushes the footers onto a new page. This holds it at true size. */
+        #print-document { width: 210mm; }
+
+        .page { zoom: 0.88; margin: 0 auto; }
+    }
+}
